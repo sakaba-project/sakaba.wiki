@@ -9,6 +9,7 @@
 # 手短に説明したバージョン
 
 - githubでのginでのテスト手法をパクるだけ
+  - https://github.com/gin-gonic/examples/blob/master/basic/main_test.go
 - 今後、他のrouteを定義したとき、どうテストコードを拡張すればいいか、のイメージをなんとなく持てれば、OK
 
 # 詳細に説明したバージョン
