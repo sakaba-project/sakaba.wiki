@@ -168,6 +168,13 @@ golangの公式ドキュメントとは違い、 **`assert`を利用している
 
 の面倒くささを強く感じたため、外部ライブラリをあえて採用するようにした。
 
+### testifyの使い方
+
+下記のドキュメントを参考にした。
+
+* assert - GoDoc - https://godoc.org/github.com/stretchr/testify/assert
+
+
 ### 実際にテストを実行してみる
 
 幸いにもmakeコマンドにてすでにテストを実施するコマンドを記述済みなため、
@@ -235,3 +242,11 @@ Error:      	"<!DOCTYPE html>..." does not contain "Hllo"
 
 
 # 参考リンク
+
+* [A Tour of Go](https://go-tour-jp.appspot.com/welcome/1)
+* [はじめてのgo test - Qiita](https://qiita.com/marnie_ms4/items/e51cc6d879cc9ad07af3)
+* [testing - The Go Programming Language](https://golang.org/pkg/testing/)
+* [gin-gonic/gin](https://github.com/gin-gonic/gin)
+  * [gin-gonic/examples](https://github.com/gin-gonic/examples)
+* [stretchr/testify](https://github.com/stretchr/testify)
+  * [assert - GoDoc](https://godoc.org/github.com/stretchr/testify/assert)
