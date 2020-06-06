@@ -86,8 +86,7 @@ ginの公式ページを見に行った。
 
 ### 実際に実装してみる
 
-先程からの見ていた **テストコードではrouterのテストをしている** ことが、現状のsakabaのコードと見比べて明らかだったため、
-**この手法を同じように行う** ことを考え、下記のように実装した。
+先程からの見ていた **テストコードではrouterのテストをして** おり、これが現状のsakabaのコードと見比べて明らかに利用しやすい形だったため、**この手法を同じように行う** ことを考え、下記のように実装した。
 
 * ref. add; routing test for main.go by shamisonn · Pull Request #24 · sakaba-project/sakaba - https://github.com/sakaba-project/sakaba/pull/24/commits/afe2d02653eab1b7049491aaaa850e71109fc384
 
