@@ -86,13 +86,13 @@ ginの公式ページを見に行った。
 
 ### 実際に実装してみる
 
-先程からの見ていたテストコードではrouterのテストをしていることが、現状のsakabaのコードと見比べて明らかだったため、
-この手法を同じように行うことを考え、下記のように実装した。
+先程からの見ていた **テストコードではrouterのテストをしている** ことが、現状のsakabaのコードと見比べて明らかだったため、
+**この手法を同じように行う** ことを考え、下記のように実装した。
 
 * ref. add; routing test for main.go by shamisonn · Pull Request #24 · sakaba-project/sakaba - https://github.com/sakaba-project/sakaba/pull/24/commits/afe2d02653eab1b7049491aaaa850e71109fc384
 
 実装時に考慮したのは、まずテスト時に使う`testing`というパッケージの使い方を記憶から思い出すようにして実装した。
-なんとなく記憶から書いてしまったが、公式ドキュメントを添えるとすれば下記のリンクが参考になりそうである。
+なんとなく記憶から書いてしまったが、 **公式ドキュメントを添える** とすれば下記のリンクが参考になりそうである。
 
 * ref. testing - The Go Programming Language - https://golang.org/pkg/testing/#pkg-examples
   * (翻訳するとわかりやすいかもしれない)
@@ -110,26 +110,33 @@ func TestAbs(t *testing.T) {
 
 上記コードにおけるポイントは下記であると思う
 
-* テスト関数には`t *tesing.T`というものが引数として定義されている
-* `if got != 1 { ...` という形で、期待値との比較は`if`を利用して書いている
+* **テスト関数には`t *tesing.T`というものが引数** として定義されている
+* `if got != 1 { ...` という形で、 **期待値との比較は`if`を利用して書いている**
   * rspecなどのテストフレームワークによくある`assert`などは存在しないため。
-* `t.Errorf`によってテスト失敗時にエラーとして出力している
+* **`t.Errorf`によってテスト失敗時にエラーとして出力** している
   * ちなみにここが`t.Errorf`のドキュメント: testing - The Go Programming Language - https://golang.org/pkg/testing/#B.Errorf
   * Errorf is equivalent to Logf followed by Fail. と説明があるので、テスト失敗時に指定の通りログを出してエラーを出すようする関数ということがわかる
 
+---
+
 これらを踏まえて改めて、gin公式のexamplesを見てみると、
-golangの公式ドキュメントとは違い、`assert`を利用している箇所があることがわかる
+golangの公式ドキュメントとは違い、 **`assert`を利用している** 箇所があることがわかる
 
 * ref. https://github.com/gin-gonic/examples/blob/63ea058ad3edfab27f5fade9a57e1b7e0958174d/basic/main_test.go#L18-L19
+
+これは、`"github.com/stretchr/testify/assert"`をimportしていることから、外部ライブラリであることがわかる。
+参照しているライブラリは下記である。
+
+* ref. stretchr/testify: A toolkit with common assertions and mocks that plays nicely with the standard library - https://github.com/stretchr/testify
 
 そこで、
 
 * (1). golangの公式ドキュメントに沿う形、つまり、比較を`if`を利用する形でテストを書く
 * (2). ginの公式ドキュメントに沿う形、つまり、assertを利用するように外部のテストライブラリを導入する
 
-という2点で考察を行った。
+という2点でどちらが適切か、という考察を行った。考察にはメリットとデメリットを列挙することで考察とした。
 
-まず、(1)の場合、メリットとデメリットは下記のようになる。
+#### (1)の場合
 
 **メリット**
 * テストライブラリに依存することがなくなり、外部要因でテストできなくなるリスクがない
@@ -140,7 +147,7 @@ golangの公式ドキュメントとは違い、`assert`を利用している箇
   * このようにした場合、便利なassert関数をつくることに終始することになり、本来やりたいことができないリスクがある
 * 自作assert関数を作らない場合、コードが冗長になり辛さを感じそう（これは個人的な感想）
 
-(2)の場合は下記である
+#### (2)の場合
 
 **メリット**
 
@@ -150,9 +157,81 @@ golangの公式ドキュメントとは違い、`assert`を利用している箇
 **デメリット**
 
 * テストのカスタマイズ性が下がる
+  * go好きな人からすると、ここの点で嫌がる人は多そう
+* 万が一テストライブラリのメンテナーがいなくなった場合、めんどい
 
-　
+#### result
 
+上記のメリデメを踏まえたとき、
+
+> 自作assert関数をつくること
+
+の面倒くささを強く感じたため、外部ライブラリをあえて採用するようにした。
+
+### 実際にテストを実行してみる
+
+幸いにもmakeコマンドにてすでにテストを実施するコマンドを記述済みなため、
+
+* `make test`
+
+とすればテストが実施できる。実際にテストすると、下記のようなログが出る
+
+##### 成功時
+```
+~/g/s/g/s/sakaba > make test
+go test -v -covermode=count
+=== RUN   TestIndexRoute
+--- PASS: TestIndexRoute (0.00s)
+PASS
+coverage: 80.0% of statements
+ok  	github.com/sakaba-project/sakaba	0.014s
+```
+`TestIndexRoute`という自分で定義した関数が実施されている事がわかる。
+
+次にあえて失敗させてみて、エラー時の挙動を説明する。
+
+もともと
+```
+assert.Contains(t, w.Body.String(), "Hello")
+```
+となっていた部分を
+```
+assert.Contains(t, w.Body.String(), "Hllo")
+```
+とすることで、テストを失敗させてみる。
+
+##### 失敗時
+```
+~/g/s/g/s/sakaba > make test
+go test -v -covermode=count
+=== RUN   TestIndexRoute
+    TestIndexRoute: main_test.go:22:
+        	Error Trace:	main_test.go:22
+        	Error:      	"<!DOCTYPE html>
+        	            	<html lang="ja">
+        	            	<head>
+        	            	    <meta charset="UTF-8">
+        	            	    <title>Sample App</title>
+        	            	</head>
+        	            	<body>
+        	            	    <h1>Hello World!!!</h1>
+        	            	</body>
+        	            	</html>
+        	            	" does not contain "Hllo"
+        	Test:       	TestIndexRoute
+--- FAIL: TestIndexRoute (0.00s)
+FAIL
+coverage: 80.0% of statements
+exit status 1
+FAIL	github.com/sakaba-project/sakaba	0.014s
+make: *** [Makefile:31: test] Error 1
+```
+
+エラーとして失敗している事がわかる。特に、
+```
+Error:      	"<!DOCTYPE html>..." does not contain "Hllo"
+```
+となっているところは、いい感じに **メッセージの出力をテストフレームワークであるtestifyがやってくれている**事がわかる部分である。
 
 
 # 参考リンク
