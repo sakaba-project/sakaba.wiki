@@ -1,5 +1,8 @@
 # TL; DR
 
+これは @takuya032 氏の実験結果をまとめたものです。Thank you!!!!! @takuya032
+
+
 - コネクションプーリングは必須か？
   - ref. [コネクションプーリングは実際必要なのか（PostgreSQL） | TECHSCORE BLOG](https://www.techscore.com/blog/2019/09/19/%E3%82%B3%E3%83%8D%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%97%E3%83%BC%E3%83%AA%E3%83%B3%E3%82%B0%E3%81%AF%E5%AE%9F%E9%9A%9B%E5%BF%85%E8%A6%81%E3%81%AA%E3%81%AE%E3%81%8B%EF%BC%88postgresql%EF%BC%89/)
   - "コネクションプーリングなしと比べて約10倍速いです。コネクションプーリングは有効"
@@ -36,7 +39,7 @@ DBはmysql, リクエストにはgormを使う。
 |2|10|3000|手動connection poolする感じ|
 |3|100|3000||
 
-repo: wip;
+repo: https://github.com/sakaba-project/DBConnetionExperiment
 
 # Result
 
